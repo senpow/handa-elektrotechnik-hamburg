@@ -1,0 +1,198 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// Contact form submissions
+model ContactForm {
+  id            String   @id @default(cuid())
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  // Contact information
+  name          String
+  email         String
+  phone         String?
+  company       String?
+
+  // Service request details
+  service       String   // Which service they're interested in
+  location      String   // Which location/area in Hamburg
+  urgency       String?  // low, medium, high, emergency
+
+  // Message
+  subject       String?
+  message       String   @db.Text
+
+  // Metadata
+  sourceUrl     String?  // Which page they submitted from
+  ipAddress     String?
+  userAgent     String?
+  referrer      String?
+
+  // Status tracking
+  status        String   @default("new") // new, contacted, quoted, won, lost
+  priority      String   @default("medium") // low, medium, high, emergency
+  assignedTo    String?  // Staff member assigned
+  notes         String?  @db.Text
+  followUpDate  DateTime?
+
+  // Communication
+  emailSent     Boolean  @default(false)
+  smsSent       Boolean  @default(false)
+  callbackRequested Boolean @default(false)
+
+  @@index([createdAt])
+  @@index([status])
+  @@index([service])
+  @@index([location])
+  @@index([urgency])
+  @@index([priority])
+}
+
+// Quote/Estimate requests
+model QuoteRequest {
+  id            String   @id @default(cuid())
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  // Contact information
+  name          String
+  email         String
+  phone         String
+  company       String?
+
+  // Service details
+  serviceType   String   // e.g., "Electrical Installation", "Repair", "Maintenance"
+  serviceDescription String? @db.Text
+  location      String   // Specific area in Hamburg
+  propertyType  String?  // residential, commercial, industrial
+
+  // Project details
+  projectScope  String?  @db.Text
+  budget        String?
+  preferredDate DateTime?
+  flexibleDates Boolean  @default(false)
+  propertyAge   String?  // new, old, historical
+  accessInfo    String?  @db.Text
+
+  // Additional information
+  currentIssue  String?  @db.Text
+  previousWork  Boolean  @default(false)
+  urgent        Boolean  @default(false)
+
+  // Metadata
+  sourceUrl     String?
+  ipAddress     String?
+  userAgent     String?
+
+  // Status
+  status        String   @default("pending") // pending, quoted, accepted, declined, completed
+  quoteAmount   Decimal?
+  quoteSentAt   DateTime?
+  validUntil    DateTime?
+  acceptedAt    DateTime?
+
+  @@index([createdAt])
+  @@index([status])
+  @@index([serviceType])
+  @@index([location])
+  @@index([urgent])
+}
+
+// Emergency service requests
+model EmergencyRequest {
+  id            String   @id @default(cuid())
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  // Contact information
+  name          String
+  phone         String   // Phone is critical for emergencies
+  email         String?
+
+  // Emergency details
+  emergencyType String   // power_outage, burning_smell, sparks, water_damage, etc.
+  description   String   @db.Text
+  location      String   // Specific address in Hamburg
+
+  // Urgency indicators
+  riskLevel     String   @default("high") // low, medium, high, critical
+  peopleAffected Int?    @default(1)
+  childrenPresent Boolean @default(false)
+  elderlyPresent Boolean @default(false)
+  petsPresent   Boolean  @default(false)
+
+  // Property details
+  propertyType  String   // residential, commercial, industrial
+  accessInfo    String?  @db.Text // "Gate code", "Call upon arrival", etc.
+  electricityAvailable Boolean @default(true)
+
+  // Safety information
+  smellGas      Boolean  @default(false)
+  visibleSmoke  Boolean  @default(false)
+  waterDamage   Boolean  @default(false)
+  fireDepartmentNotified Boolean @default(false)
+
+  // Response tracking
+  status        String   @default("new") // new, dispatched, in_progress, resolved, cancelled
+  assignedTechnician String?
+  etaMinutes    Int?
+  arrivedAt     DateTime?
+  resolvedAt    DateTime?
+  resolutionNotes String? @db.Text
+
+  // Communication
+  smsSent       Boolean  @default(false)
+  callMade      Boolean  @default(false)
+  followUpRequired Boolean @default(false)
+
+  // Metadata
+  sourceUrl     String?
+  ipAddress     String?
+  userAgent     String?
+
+  @@index([createdAt])
+  @@index([status])
+  @@index([emergencyType])
+  @@index([riskLevel])
+  @@index([location])
+}
+
+// Callback requests
+model CallbackRequest {
+  id            String   @id @default(cuid())
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  name          String
+  phone         String
+  email         String?
+
+  // Scheduling
+  bestTimeToCall String? // morning, afternoon, evening, specific_time
+  specificTime  DateTime?
+  timezone      String   @default("Europe/Berlin")
+
+  // Service interest
+  serviceInterest String?
+  location      String?
+
+  // Status
+  status        String   @default("pending") // pending, called, completed, rescheduled
+  calledAt      DateTime?
+  callNotes     String?  @db.Text
+  callbackCount Int      @default(0)
+
+  // Metadata
+  sourceUrl     String?
+  ipAddress     String?
+
+  @@index([createdAt])
+  @@index([status])
+  @@index([bestTimeToCall])
+}

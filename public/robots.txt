@@ -1,0 +1,18 @@
+User-agent: *
+Allow: /
+
+# Sitemap location
+Sitemap: https://handa-elektrotechnik.de/sitemap.xml
+
+# Allow crawling of service pages
+Allow: /dienstleistungen/
+Allow: /standorte/
+
+# Crawl delay to be respectful
+Crawl-delay: 1
+
+# Block non-essential paths
+Disallow: /api/
+Disallow: /_next/
+Disallow: /favicon.ico
+Disallow: /*.json$
